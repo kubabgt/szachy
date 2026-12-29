@@ -12,7 +12,7 @@ Strona do nauki szachów po polsku, od ruchów figur po debiuty i końcówki. Ka
 - gra z botem
 - analiza własnych partii
 
-Postęp nie jest zapisywany i tak ma być.
+Ukończone lekcje i najczęstsze błędy zapisują się w Twojej przeglądarce, bez konta i bez wysyłania czegokolwiek.
 
 ## 📁 Co jest w folderach
 
@@ -25,6 +25,7 @@ Postęp nie jest zapisywany i tak ma być.
 | `js/data/games.js` | słynne partie |
 | `js/drills.js` | ćwiczenia |
 | `js/coach.js` | wyjaśnienia trenera |
+| `js/progress.js` | zapis postępu w przeglądarce |
 | `css/`, `fonts/`, `img/` | wygląd, czcionka, ikony i figury |
 | `vendor/` | cudze biblioteki: Stockfish i chess.js |
 | `sw.js` | dzięki temu strona działa offline |

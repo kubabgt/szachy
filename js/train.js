@@ -1,6 +1,7 @@
 import {Chess} from '../vendor/chess.js';
 import {Board} from './board.js';
 import {pl,legend,stage,buttons,timers,moveList,rnd} from './ui.js';
+import {finishLesson} from './progress.js';
 import {think,cancel} from './engine.js';
 import {explain,solution} from './coach.js';
 import puzzles from './data/puzzles.js';
@@ -40,12 +41,14 @@ export function lineView(root,o){
 
 /** Lekcja krok po kroku */
 export function lessonView(root,l,next){
- const u=stage(root,{back:'#/podstawy',backText:'Lekcje',title:l.name});let k=0,bd;
+ const u=stage(root,{back:'#/podstawy',backText:'Lekcje',title:l.name});let k=0,bd,end=false;const todo=new Set(l.steps.filter(s=>s.move));
+ // Lekcja jest ukończona, gdy wszystkie ruchy są zrobione i widać było ostatni krok
+ const foot=()=>{end||=k===l.steps.length-1;const all=end&&!todo.size,miss=l.steps.flatMap((s,i)=>todo.has(s)&&i!==k?[i+1]:[]);if(all)finishLesson(l.id);u.extra.innerHTML=`<p class="legend">Krok ${k+1} z ${l.steps.length}${all?'. Lekcja ukończona.':end&&miss.length?`. Żeby ukończyć lekcję, zrób pominięte kroki: ${miss.join(', ')}.`:''}</p>`};
  function step(){const s=l.steps[k],c=s.fen.split(' ')[1];u.b.replaceChildren();const el=document.createElement('div');u.b.append(el);
   bd=new Board(el,{fen:s.fen,side:c,onMove:m=>{if(uci(m)!==s.move){bd.reject(m);u.say.innerHTML=`<p class="bad">Jeszcze nie to.</p><p>${s.text}</p>`;bd.show({arrows:[{uci:s.move}],marks:s.marks});return}
-   const g=new Chess(s.fen);g.move(m);bd.allow(null);bd.show();bd.set(g.fen(),m);u.say.innerHTML=`<strong class="move good">Dobrze</strong><p>${s.done}</p>${s.rule?`<p class="rule"><b>Zapamiętaj:</b> ${s.rule}</p>`:''}`;ctl(true)}});
+   const g=new Chess(s.fen);g.move(m);bd.allow(null);bd.show();bd.set(g.fen(),m);todo.delete(s);foot();u.say.innerHTML=`<strong class="move good">Dobrze</strong><p>${s.done}</p>${s.rule?`<p class="rule"><b>Zapamiętaj:</b> ${s.rule}</p>`:''}`;ctl(true)}});
   bd.show({marks:s.marks,arrows:(s.arrows||[]).map(a=>({uci:a,c:'#b5402c'}))});if(s.move)bd.allow(c);
-  u.say.innerHTML=`<strong class="move">${s.title}</strong><p>${s.text}</p>${!s.move&&s.rule?`<p class="rule"><b>Zapamiętaj:</b> ${s.rule}</p>`:''}`;u.extra.innerHTML=`<p class="legend">Krok ${k+1} z ${l.steps.length}</p>`;ctl(!s.move)}
+  u.say.innerHTML=`<strong class="move">${s.title}</strong><p>${s.text}</p>${!s.move&&s.rule?`<p class="rule"><b>Zapamiętaj:</b> ${s.rule}</p>`:''}`;foot();ctl(!s.move)}
  const ctl=ok=>{const last=k===l.steps.length-1;buttons(u.ctl,[k>0&&['Wstecz',()=>{k--;step()}],last?ok&&[next?'Następna lekcja':'Wróć do listy',next||'#/podstawy',true]:['Dalej',()=>{k++;step()},ok]])};
  step();return()=>{}}
 

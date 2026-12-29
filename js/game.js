@@ -2,6 +2,7 @@ import {Chess} from '../vendor/chess.js';
 import {Board} from './board.js';
 import {think,cancel} from './engine.js';
 import {explain,html,brief,watch,nudge,question,purpose,line} from './coach.js';
+import {addErrors} from './progress.js';
 import {review as runReview} from './review.js';
 import {pl,dots,sanOf as san,stage,buttons,timers,moveList,rnd,copyAi,replay} from './ui.js';
 // rnd = szansa na losowy ruch, dzięki której niskie poziomy popełniają ludzkie gafy
@@ -39,6 +40,7 @@ export function gameView(root,o){
   draw();bd.allow(null);say(`<p class="muted">Trener sprawdza ruch ${dots}</p>`);buttons(u.ctl,[]);
   const a=await ask(before,{depth:11});if(!a)return;const b=await ask(g.fen(),{depth:11});if(!b)return;
   const fa=g.fen(),r=explain({fen:before,move:m.from+m.to+(m.promotion||''),before:a,after:b});if(r.level<2){note=brief(r);return next()}
+  addErrors([r.kind]);
   const stop=()=>{bd.show({arrows:[arrow(b.best,RED)]});say(html(r));
   buttons(u.ctl,[['Cofnij i pomyśl',()=>{bd.show();g.undo();next()},true],['Pokaż, co się stanie',()=>{buttons(u.ctl,[]);replay(bd,T,fa,b.pv,stop)}],['Zapytaj AI',e=>copyAi(e.currentTarget,question(before,r))],['Gram dalej',()=>{bd.show();next()}]])};stop()}
  async function hint(){const f=g.fen();if(!tip)say('<p class="muted">Szukam dobrego ruchu…</p>');const r=await ask(g.fen(),{depth:13});if(!r)return;
@@ -49,6 +51,6 @@ export function gameView(root,o){
   const pass=o.goal?(o.goal==='win'?won===true:won!==false):won;
   say(`<strong class="move ${pass?'good':pass===false?'bad':''}">${msg}</strong><p>${o.goal?(pass?'Zadanie wykonane.':o.goal==='win'?'Tu dało się wygrać. Spróbuj jeszcze raz.':'Tu dało się zremisować. Spróbuj jeszcze raz.'):g.history().length>1?'Zobacz, gdzie partia się przechyliła.':''}</p>`);
   buttons(u.ctl,[g.history().length>1&&['Pokaż moje błędy',review,!o.goal],['Jeszcze raz',()=>o.again(),!!o.goal]])}
- const review=()=>runReview({u,bd,hist:g.history({verbose:true}),fen0,me,ask,alive:()=>alive,again:()=>o.again()});
+ const review=()=>runReview({u,bd,hist:g.history({verbose:true}),fen0,me,ask,alive:()=>alive,again:()=>o.again(),counted:!!o.coach});
  next();
  return()=>{alive=false;T.clear();cancel()}}

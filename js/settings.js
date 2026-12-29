@@ -1,4 +1,4 @@
-// Tylko wygląd i dźwięk. Postępu celowo nie zapisujemy.
+// Wygląd i dźwięk. Postęp jest osobno w progress.js.
 const KEY='szachy-ustawienia';let s={board:'drewno',sound:false,anim:true};
 try{s={...s,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const less=matchMedia('(prefers-reduced-motion:reduce)');

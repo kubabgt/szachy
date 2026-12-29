@@ -1,6 +1,7 @@
 import {Chess} from '../vendor/chess.js';
 import {winPct} from './engine.js';
 import {pl,sanOf,buttons,timers,copyAi,replay} from './ui.js';
+import {addGame} from './progress.js';
 import {explain,html as verdict,question,kinds,purpose,brief} from './coach.js';
 const RED='#b5402c',arrow=(uci,c)=>({uci,c});
 /** Analiza partii. me: 'w', 'b' albo '*' (obie strony) */
@@ -14,6 +15,8 @@ export async function review(ctx){const {u,bd,hist:h,fen0,me,ask,alive,again}=ct
  const loss=h.map((m,i)=>winPct(ev[i].cp)-(100-winPct(ev[i+1].cp)));
  const bad=h.map((m,i)=>({i,m,loss:loss[i]})).filter(x=>who(x.m.color)&&x.loss>=10&&ev[x.i].best!==uc(x.m));
  const why=i=>explain({fen:pos[i],move:uc(h[i]),before:ev[i],after:ev[i+1]});for(const x of bad)x.r=why(x.i);
+ // Przy „obu stronach” nie wiadomo, czyje to błędy, a w grze z trenerem są już policzone
+ if(me!=='*'&&!ctx.counted)addGame(me+h.length+pos.at(-1).split(' ')[0],bad.map(x=>x.r.kind));
  // Najczęstszy rodzaj błędu i ćwiczenie, które na niego pomaga
  const cnt={};for(const x of bad)if(x.r.kind)cnt[x.r.kind]=(cnt[x.r.kind]||0)+1;const [top,times]=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||[];
  const lesson=top?`<p class="rule"><b>${times>1?`Najczęściej (${times} razy)`:'Główny problem'}:</b> ${kinds[top][0]}. <a href="#/trening/${kinds[top][1]}">Poćwicz to</a></p>`:'';

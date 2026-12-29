@@ -3,6 +3,7 @@ import {Board} from './board.js';
 import {puzzleBoard} from './train.js';
 import {think,cancel} from './engine.js';
 import {explain,html,question,purpose,nudge,watch,threats,flip} from './coach.js';
+import {addErrors} from './progress.js';
 import {gameView} from './game.js';
 import {traps,plots,choices,trades,ahead} from './data/drills2.js';
 import puzzles from './data/puzzles.js';
@@ -121,7 +122,7 @@ function solve(u,T,{fen,live,next,lead,done,note}){
  const side=fen.split(' ')[1];let first=true,tip=false,base;
  const a=()=>base??=think(fen,{depth:13});const lost=()=>{if(live()){u.say.innerHTML='<p class="bad">Silnik się nie wczytał. Sprawdź internet i spróbuj ponownie.</p>';base=null;buttons(u.ctl,[['Następna pozycja',next,true]])}};
  const bd=new Board(fresh(u),{fen,side,onMove:async m=>{const g=new Chess(fen),mm=g.move(m);bd.allow(null);bd.show();bd.set(g.fen(),mm);u.say.innerHTML='<p class="muted">Trener sprawdza ruch…</p>';buttons(u.ctl,[]);
-  try{const x=await a(),y=g.isGameOver()?null:await think(g.fen(),{depth:12});if(!live())return;const r=explain({fen,move:uci(mm),before:x,after:y});if(first){first=false;done(r.level<2&&!tip)}
+  try{const x=await a(),y=g.isGameOver()?null:await think(g.fen(),{depth:12});if(!live())return;const r=explain({fen,move:uci(mm),before:x,after:y});if(first){first=false;done(r.level<2&&!tip);if(r.level>1)addErrors([r.kind])}
    const more=note?await note(r,x):'';if(!live())return;
    const show=()=>{if(!live())return;bd.show(r.level>1&&r.refute?{arrows:[{uci:r.refute,c:RED}]}:{});u.say.innerHTML=html(r)+more;buttons(u.ctl,[['Następna pozycja',next,r.level<2],['Spróbuj inaczej',()=>{bd.show();bd.set(fen);bd.allow(side);ask()},r.level>1],r.level>1&&r.reply.length&&['Pokaż, co się stanie',()=>{buttons(u.ctl,[]);replay(bd,T,r.m.after,r.reply,show)}],['Zapytaj AI',e=>copyAi(e.currentTarget,question(fen,r))]])};show()}catch(e){if(e.message!=='anulowano')lost()}}});
  const ask=()=>{u.say.innerHTML=`${lead||`<strong class="move">Grasz ${white(side)}</strong>${watch(fen)}`}<p class="muted">Zagraj, co uważasz. Każdy ruch dostanie ocenę i powód.</p>`;buttons(u.ctl,[['Podpowiedź',async()=>{tip=true;try{const r=await a();if(!live()||bd.can===null)return;const n=nudge(fen,r);bd.show({marks:[n.mark]});u.say.innerHTML=`<strong class="move">Wskazówka</strong><p>${n.text}</p>`}catch(e){if(e.message!=='anulowano')lost()}}],['Pomiń',next]])};
